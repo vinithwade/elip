@@ -94,7 +94,7 @@ class Settings(BaseSettings):
     job_freshness_days: int = 7
 
     # billing ----------------------------------------------------------------
-    billing_provider: str = "fake"  # fake | stripe
+    billing_provider: str = "fake"  # fake | manual | stripe
     stripe_secret_key: str = ""
     stripe_webhook_secret: str = ""
     billing_currency: str = "USD"
@@ -201,7 +201,7 @@ class Settings(BaseSettings):
             problems.append(f"unknown STORAGE_BACKEND {self.storage_backend!r}")
         if self.email_backend not in {"log", "postmark", "smtp", "ses"}:
             problems.append(f"unknown EMAIL_BACKEND {self.email_backend!r}")
-        if self.billing_provider not in {"fake", "stripe"}:
+        if self.billing_provider not in {"fake", "manual", "stripe"}:
             problems.append(f"unknown BILLING_PROVIDER {self.billing_provider!r}")
         if self.llm_provider not in {"none", "openai", "anthropic"}:
             problems.append(f"unknown LLM_PROVIDER {self.llm_provider!r}")

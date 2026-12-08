@@ -316,6 +316,29 @@ class TestConfig:
         )
         good.validate()
 
+    def test_production_accepts_manual_billing(self):
+        good = Settings(
+            _env_file=None,
+            env="prod",
+            strict_production=True,
+            jwt_secret="x" * 48,
+            otp_pepper="y" * 48,
+            public_base_url="https://vela.example",
+            app_base_url="https://vela.example",
+            email_backend="smtp",
+            smtp_host="smtp.gmail.com",
+            smtp_port=587,
+            smtp_user="ops@vela.example",
+            smtp_password="app-password",
+            smtp_starttls=True,
+            storage_backend="local",
+            billing_provider="manual",
+            allowed_hosts="vela.example",
+            admin_emails="ops@vela.example",
+            metrics_token="metrics-secret",
+        )
+        good.validate()
+
     def test_production_requires_metrics_token(self):
         bad = Settings(
             _env_file=None,

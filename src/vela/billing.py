@@ -59,10 +59,18 @@ def stripe_signature(payload: bytes, header: str, secret: str, tolerance: int = 
     return any(hmac.compare_digest(expected, candidate) for candidate in parts.get("v1", []))
 
 
-async def create_checkout(invoice: dict[str, Any]) -> dict[str, str]:
+async def create_checkout(invoice: dict[str, Any]) -> dict[str, str | None]:
     invoice_id = str(invoice["id"])
     amount = Decimal(str(invoice["amount"]))
     currency = str(invoice["currency"]).upper()
+    if settings.billing_provider == "manual":
+        # Invoicing without an online payment provider. The invoice stays payable by
+        # bank transfer and an operator marks it paid from the admin surface.
+        await db.execute(
+            "update invoice set provider = 'manual', hosted_url = null where id = $1",
+            invoice["id"],
+        )
+        return {"provider": "manual", "provider_ref": None, "hosted_url": None}
     if settings.billing_provider == "fake":
         url = settings.public_url(f"/billing/fake/{invoice_id}?sig={_fake_signature(invoice_id)}")
         ref = f"fake_{invoice_id[:8]}"

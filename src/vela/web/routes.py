@@ -1489,6 +1489,13 @@ async def oauth_revoke(request: Request) -> Response:
 
 @router.get("/billing/fake/{invoice_id}")
 async def fake_billing_page(request: Request, invoice_id: str, sig: str = "") -> Response:
+    if settings.billing_provider != "fake":
+        return render(
+            request,
+            "error.html",
+            {"title": "Not found", "detail": "That payment page is not available."},
+            status_code=404,
+        )
     if not billing.verify_fake_signature(invoice_id, sig):
         return render(
             request,
@@ -1514,6 +1521,13 @@ async def fake_billing_page(request: Request, invoice_id: str, sig: str = "") ->
 
 @router.post("/billing/fake/{invoice_id}")
 async def fake_billing_pay(request: Request, invoice_id: str) -> Response:
+    if settings.billing_provider != "fake":
+        return render(
+            request,
+            "error.html",
+            {"title": "Not found", "detail": "That payment page is not available."},
+            status_code=404,
+        )
     form = await _form(request)
     sig = str(form.get("sig") or "")
     if not billing.verify_fake_signature(invoice_id, sig):

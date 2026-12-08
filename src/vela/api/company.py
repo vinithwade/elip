@@ -593,6 +593,12 @@ async def pay_invoice(
         raise ApiError(404, "invoice-not-found", "Invoice not found")
     if invoice["status"] != "issued":
         raise ApiError(409, "invoice-status", f"Invoice is already {invoice['status']}")
+    if settings.billing_provider == "manual":
+        raise ApiError(
+            409,
+            "payment-manual",
+            "Online payment is not enabled; settle this invoice by bank transfer",
+        )
     checkout = await billing.create_checkout(dict(invoice))
     return {"invoice_id": str(invoice["id"]), **checkout}
 

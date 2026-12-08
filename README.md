@@ -300,7 +300,8 @@ browser/OAuth/company checks).
   before real users; `Settings.validate()` refuses `log` in production by default.
 - The default `STORAGE_BACKEND=local` writes under `.data/storage`. Set `s3` with an
   encrypted bucket for production.
-- The default `BILLING_PROVIDER=fake` completes the pay/refund loop with no card. Stripe
+- The default `BILLING_PROVIDER=fake` completes the pay/refund loop with no card. `manual` keeps
+  invoices payable by bank transfer and is the production mode when no Stripe account exists. Stripe
   Checkout and webhook verification are implemented; set the Stripe keys to use them.
 - `LLM_PROVIDER=none` and `EMBEDDING_PROVIDER=hash` are deterministic and free. Set
   `openai`/`anthropic` and `openai` embeddings for model quality; the gateway, cache,
@@ -370,7 +371,7 @@ set `ENV=prod` and `STRICT_PRODUCTION=true` so `Settings.validate()` refuses wea
 | `EMAIL_FROM` / `EMAIL_REPLY_TO` | `matches@vela.local` | Sender identity |
 | `STORAGE_BACKEND` | `local` | `local` or `s3`; S3 requires `S3_BUCKET` |
 | `STORAGE_URL_TTL_SECONDS` | `900` | Signed download lifetime |
-| `BILLING_PROVIDER` | `fake` | `fake` or `stripe`; Stripe requires keys |
+| `BILLING_PROVIDER` | `fake` | `fake`, `manual`, or `stripe`; `manual` issues invoices without online payment, Stripe requires keys |
 | `LLM_PROVIDER` | `none` | `none` → deterministic heuristics; `openai`/`anthropic` → gateway |
 | `EMBEDDING_PROVIDER` | `hash` | `hash` is local and free; `openai` for real vectors |
 | `RATE_LIMIT_PER_MINUTE` | `180` | General API/browser limit |
