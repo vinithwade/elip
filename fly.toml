@@ -1,0 +1,74 @@
+# Fly.io deployment. One image, two process groups, one Postgres.
+#
+#   fly launch --no-deploy --copy-config
+#   fly postgres create --name vela-db
+#   fly postgres attach vela-db
+#   fly secrets set JWT_SECRET=... OTP_PEPPER=... PUBLIC_BASE_URL=https://... \
+#     APP_BASE_URL=https://... EMAIL_BACKEND=postmark POSTMARK_TOKEN=... \
+#     BILLING_PROVIDER=stripe STRIPE_SECRET_KEY=... STRIPE_WEBHOOK_SECRET=... \
+#     STORAGE_BACKEND=s3 S3_BUCKET=... S3_REGION=... ADMIN_EMAILS=... METRICS_TOKEN=...
+#   fly deploy
+#
+# Migrations run once, in a release machine, before new versions receive traffic.
+app = "vela"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[deploy]
+  release_command = "python -m vela.migrate"
+  strategy = "rolling"
+
+[processes]
+  app = "uvicorn vela.main:app --host 0.0.0.0 --port 8080 --proxy-headers --forwarded-allow-ips=*"
+  worker = "python -m vela.workers.runner"
+
+[env]
+  ENV = "prod"
+  PORT = "8080"
+  PUBLIC_BASE_URL = "https://tryvela.ai"
+  APP_BASE_URL = "https://tryvela.ai"
+  ALLOWED_HOSTS = "tryvela.ai,www.tryvela.ai"
+  STORAGE_BACKEND = "s3"
+  EMAIL_BACKEND = "postmark"
+  BILLING_PROVIDER = "stripe"
+  LLM_PROVIDER = "openai"
+  EMBEDDING_PROVIDER = "openai"
+  TRUSTED_PROXY_HEADERS = "true"
+  STRICT_PRODUCTION = "true"
+
+[[services]]
+  internal_port = 8080
+  protocol = "tcp"
+  processes = ["app"]
+
+  [[services.ports]]
+    port = 80
+    handlers = ["http"]
+
+  [[services.ports]]
+    port = 443
+    handlers = ["tls", "http"]
+
+  [services.concurrency]
+    type = "connections"
+    hard_limit = 250
+    soft_limit = 200
+
+  [[services.http_checks]]
+    interval = "15s"
+    timeout = "4s"
+    grace_period = "20s"
+    method = "get"
+    path = "/health"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
+  processes = ["app"]
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
+  processes = ["worker"]

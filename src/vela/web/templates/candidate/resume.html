@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Resume · Vela{% endblock %}
+{% block content %}
+<h1>Resume</h1>
+<p class="lede">The original is stored privately. Tailored versions are proposed as edits against your own text; you approve every edit before it can be attached to an application.</p>
+
+<div class="grid cols-2" style="align-items:start">
+  <div class="stack">
+    <div class="card">
+      <h2>Upload</h2>
+      <form method="post" action="/app/resume" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <div class="field">
+          <label for="file">PDF, DOCX or text (max 5 MB)</label>
+          <input id="file" name="file" type="file" accept=".pdf,.docx,.txt,.md" required>
+        </div>
+        <button class="btn primary" type="submit">Upload and parse</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Your files</h2>
+      {% if resumes %}
+      <table>
+        <tbody>
+        {% for r in resumes %}
+          <tr>
+            <td><strong>{{ r.filename }}</strong><br><span class="tiny muted">{{ r.created_at|dt }} · {{ r.mime or 'file' }}</span></td>
+            <td style="text-align:right"><a class="btn small" href="/app/resume/{{ r.id }}/original">Download</a></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="small muted">No resume uploaded yet.</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Tailored versions</h2>
+    {% if versions %}
+      <div class="stack">
+      {% for v in versions %}
+        <div style="border:1px solid var(--line);border-radius:12px;padding:12px">
+          <div class="between">
+            <strong>Version {{ v.version }}</strong>
+            <span class="pill {{ '' if v.approved else 'grey' }}">{{ 'approved' if v.approved else 'needs review' }}</span>
+          </div>
+          <p class="tiny muted" style="margin:4px 0 0">{{ v.created_at|dt }}</p>
+          {% if v.ops %}
+          <ul class="small" style="margin:9px 0 0;padding-left:18px">
+            {% for op in v.ops %}
+            <li><code>{{ op.op }}</code> — {{ op.from[:80] }}{% if op.from|length > 80 %}…{% endif %} → {{ op.to[:80] }}{% if op.to|length > 80 %}…{% endif %}</li>
+            {% endfor %}
+          </ul>
+          {% else %}<p class="tiny muted">No edits.</p>{% endif %}
+          <div class="actions">
+            {% if v.approved %}
+              <a class="btn small" href="/app/resume/{{ latest_resume_id }}/versions/{{ v.version }}/pdf">Download PDF</a>
+            {% else %}
+            <form method="post" action="/app/resume/{{ latest_resume_id }}/versions/{{ v.version }}/approve">
+              <input type="hidden" name="csrf_token" value="{{ csrf }}">
+              {% for op in v.ops %}<input type="hidden" name="op" value="{{ op.id }}">{% endfor %}
+              <button class="btn small primary" type="submit">Approve edits</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+      </div>
+    {% else %}
+      <p class="small muted">Open a matched role and choose “Propose edits” to create a tailored version.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

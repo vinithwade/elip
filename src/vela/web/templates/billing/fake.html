@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Pay invoice · Vela{% endblock %}
+{% block content %}
+<div style="max-width:560px;margin:20px auto 0">
+  <h1>Pay invoice</h1>
+  <p class="lede">This is the local fake billing provider. No card is charged.</p>
+  <div class="card">
+    <dl class="kv">
+      <dt>Invoice</dt><dd>{{ invoice.id }}</dd>
+      <dt>Amount</dt><dd><strong>{{ invoice.amount|money(invoice.currency) }}</strong></dd>
+      <dt>Status</dt><dd><span class="pill">{{ invoice.status }}</span></dd>
+    </dl>
+    {% if invoice.status == 'paid' %}
+      <p class="small" style="margin-top:16px"><span class="pill">paid</span> This invoice is already settled.</p>
+      <a class="btn" href="/company/invoices">Back to invoices</a>
+    {% else %}
+    <form method="post" action="/billing/fake/{{ invoice.id }}" style="margin-top:16px">
+      <input type="hidden" name="sig" value="{{ sig }}">
+      <button class="btn primary" type="submit">Pay {{ invoice.amount|money(invoice.currency) }}</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

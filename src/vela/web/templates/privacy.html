@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Privacy · Vela{% endblock %}
+{% block content %}
+<div style="max-width:720px">
+  <h1>Privacy</h1>
+  <p class="lede">Short version: we hold what you give us, we use it to match you, and we delete it when you ask.</p>
+
+  <div class="card stack">
+    <div>
+      <h2>What we collect</h2>
+      <p class="small">Your email address, the profile and resume you upload, preferences you state or confirm, and the matches, introductions and applications you act on. We do not scrape public profiles.</p>
+    </div>
+    <div>
+      <h2>Who sees it</h2>
+      <p class="small">Companies see a shortlist with your display name, headline, location, and cited fit/gaps. Your email address is released only after you accept an introduction. MCP clients see only the scopes you grant.</p>
+    </div>
+    <div>
+      <h2>How long we keep it</h2>
+      <p class="small">Until you delete your profile. Deletion hides you immediately and anonymises your identity after {{ settings.deletion_grace_days }} days. Invoice and audit records are retained without your identity where tax or fraud rules require it.</p>
+    </div>
+    <div>
+      <h2>Your controls</h2>
+      <p class="small">Export everything as JSON or schedule deletion from Settings. Revoke connected apps at any time.</p>
+      <div class="actions">
+        <a class="btn" href="/app/settings">Open settings</a>
+        <a class="btn ghost" href="mailto:privacy@tryvela.ai">privacy@tryvela.ai</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

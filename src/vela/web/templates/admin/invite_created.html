@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Invite created · Vela{% endblock %}
+{% block content %}
+<div style="max-width:640px;margin:32px auto">
+  <h1>Invite created</h1>
+  <p class="lede">The invite email is queued. The link below is shown once — share it only with {{ invite.email }}.</p>
+
+  <div class="card">
+    <dl class="kv">
+      <dt>Email</dt><dd>{{ invite.email }}</dd>
+      <dt>Role</dt><dd>{{ invite.role }}</dd>
+      <dt>Expires</dt><dd>{{ invite.expires_at|dt('%d %b %Y %H:%M') }}</dd>
+    </dl>
+    <div class="field" style="margin-top:12px">
+      <label>Invite link</label>
+      <input value="{{ invite.invite_url }}" readonly onclick="this.select()">
+    </div>
+    <div class="actions">
+      <a class="btn" href="/admin/companies">Back to companies</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

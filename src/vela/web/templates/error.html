@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Vela{% endblock %}
+{% block content %}
+<div style="max-width:560px;margin:30px auto 0;text-align:center">
+  <h1>{{ title }}</h1>
+  <p class="lede" style="margin-left:auto;margin-right:auto">{{ detail }}</p>
+  <a class="btn primary" href="/">Go home</a>
+</div>
+{% endblock %}

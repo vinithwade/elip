@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Introductions · Vela{% endblock %}
+{% block content %}
+<h1>Introductions</h1>
+<p class="lede">Contact details appear here only after a candidate accepts. Report a hire to generate the invoice.</p>
+
+{% if items %}
+<div class="card" style="padding:0">
+  <table>
+    <thead><tr><th>Candidate</th><th>Role</th><th>State</th><th>Contact</th><th>Outcome</th><th></th></tr></thead>
+    <tbody>
+    {% for i in items %}
+      <tr>
+        <td><strong>{{ i.candidate_name or 'Candidate' }}</strong><br><span class="tiny muted">Requested {{ i.requested_at|dt }}</span></td>
+        <td>{{ i.role }}</td>
+        <td><span class="pill {{ 'grey' if i.state not in ['contact_released','hired'] else '' }}">{{ i.state.replace('_',' ') }}</span></td>
+        <td>{% if i.contact %}<a href="mailto:{{ i.contact }}">{{ i.contact }}</a>{% else %}<span class="tiny muted">hidden until accepted</span>{% endif %}</td>
+        <td>
+          {% if i.state in ['contact_released','hired'] %}
+          <form method="post" action="/company/introductions/{{ i.introduction_id }}/outcome" class="row">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <select name="outcome" style="width:auto">
+              <option value="interview" {{ 'selected' if i.outcome == 'interview' }}>interview</option>
+              <option value="rejected" {{ 'selected' if i.outcome == 'rejected' }}>rejected</option>
+              <option value="withdrawn" {{ 'selected' if i.outcome == 'withdrawn' }}>withdrawn</option>
+              <option value="hired" {{ 'selected' if i.outcome == 'hired' }}>hired</option>
+            </select>
+            <button class="btn small" type="submit">Save</button>
+          </form>
+          {% if i.outcome %}<span class="tiny muted">recorded {{ i.outcome_at|dt }}</span>{% endif %}
+          {% else %}<span class="tiny muted">after contact release</span>{% endif %}
+        </td>
+        <td style="text-align:right">
+          {% if i.state == 'contact_released' %}
+          <form method="post" action="/company/introductions/{{ i.introduction_id }}/hired">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <button class="btn small primary" type="submit">Mark hired</button>
+          </form>
+          {% elif i.state == 'hired' %}<span class="tiny muted">Invoice issued</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty">
+  <p><strong>No introductions yet.</strong></p>
+  <p class="small">Open a requisition and request an introduction from the shortlist.</p>
+  <a class="btn" href="/company">Requisitions</a>
+</div>
+{% endif %}
+{% endblock %}

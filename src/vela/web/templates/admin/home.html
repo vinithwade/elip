@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Operations · Vela{% endblock %}
+{% block content %}
+<h1>Operations</h1>
+<p class="lede">The numbers that tell us whether the product is working, and whether delivery is healthy.</p>
+
+<div class="grid cols-3">
+  {% for label, value in [
+    ('Candidates', metrics.candidates), ('Active seekers', metrics.active_seekers),
+    ('Active jobs', metrics.active_jobs), ('Matches (7d)', metrics.matches_7d),
+    ('Intros pending', metrics.intros_pending), ('Intros accepted', metrics.intros_accepted),
+    ('Open invoices', metrics.invoices_open), ('LLM spend (7d, USD)', metrics.llm_cost_7d)
+  ] %}
+  <div class="card tight">
+    <div class="tiny muted">{{ label }}</div>
+    <div style="font-size:26px;font-weight:700;letter-spacing:-.02em">{{ value }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="grid cols-2" style="margin-top:18px">
+  <div class="card">
+    <h2>Queue</h2>
+    <dl class="kv">
+      <dt>Ready</dt><dd>{{ queue.ready }}</dd>
+      <dt>Pending</dt><dd>{{ queue.pending }}</dd>
+      <dt>Exhausted</dt><dd>{{ queue.exhausted }}</dd>
+      <dt>Failed (24h)</dt><dd>{{ queue.failed_24h }}</dd>
+      <dt>Oldest ready</dt><dd>{{ queue.oldest_ready_seconds|round(0)|int }}s</dd>
+    </dl>
+    <div class="actions"><a class="btn small" href="/admin/queue">Inspect queue</a></div>
+  </div>
+  <div class="card">
+    <h2>Eval gate</h2>
+    {% if eval_run %}
+      <p class="small"><span class="pill {{ '' if eval_run.passed else 'bad' }}">{{ 'passing' if eval_run.passed else 'failing' }}</span> {{ eval_run.created_at|dt('%d %b %H:%M') }}</p>
+      <pre>{{ eval_run.metrics|prettyjson }}</pre>
+    {% else %}
+      <p class="small muted">No eval run recorded. Run <code>python -m vela.evals</code>.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <h2>Storage and providers</h2>
+  <dl class="kv">
+    <dt>Storage</dt><dd>{{ settings.storage_backend }} — {{ storage_health }}</dd>
+    <dt>Email</dt><dd>{{ settings.email_backend }}</dd>
+    <dt>Billing</dt><dd>{{ settings.billing_provider }}</dd>
+    <dt>LLM</dt><dd>{{ settings.llm_provider }}</dd>
+    <dt>Embeddings</dt><dd>{{ settings.embedding_provider }}</dd>
+  </dl>
+</div>
+{% endblock %}

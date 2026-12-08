@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Introductions · Vela{% endblock %}
+{% block content %}
+<h1>Introductions</h1>
+<p class="lede">A company asked to be introduced. Your email stays private until you accept; after that they can contact you directly.</p>
+
+{% if items %}
+<div class="stack">
+  {% for i in items %}
+  <div class="card between" style="align-items:flex-start">
+    <div>
+      <h3>{{ i.role }}</h3>
+      <p class="small muted" style="margin:0">{{ i.company }} · requested {{ i.requested_at|dt }}</p>
+      <p class="small" style="margin:8px 0 0">
+        <span class="pill {{ 'grey' if i.state in ['declined','expired','closed'] else '' }}">{{ i.state.replace('_',' ') }}</span>
+        {% if i.state == 'contact_released' %}<span class="tiny muted">Your contact details were shared.</span>{% endif %}
+      </p>
+    </div>
+    <div class="actions" style="margin:0">
+      {% if i.state in ['requested','suggested'] %}
+      <form method="post" action="/app/introductions/{{ i.id }}/respond" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="hidden" name="accept" value="1">
+        <button class="btn primary small" type="submit">Accept introduction</button>
+      </form>
+      <form method="post" action="/app/introductions/{{ i.id }}/respond" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="hidden" name="accept" value="0">
+        <button class="btn small ghost" type="submit">Decline</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty">
+  <p><strong>No introductions yet.</strong></p>
+  <p class="small">Companies request an introduction from their shortlist. You will see it here and by email.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Invoices · Vela{% endblock %}
+{% block content %}
+<h1>Invoices</h1>
+<p class="lede">10% of first-year base salary, or $3,300 flat for internships and equity-only roles. Full refund for 90 days if the hire does not start.</p>
+
+{% if items %}
+<div class="card" style="padding:0">
+  <table>
+    <thead><tr><th>Invoice</th><th>Amount</th><th>Status</th><th>Due</th><th></th></tr></thead>
+    <tbody>
+    {% for i in items %}
+      <tr>
+        <td><strong>{{ i.invoice_id[:8] }}</strong><br><span class="tiny muted">{{ i.issued_at|dt }}</span></td>
+        <td>{{ i.amount|money(i.currency) }}</td>
+        <td><span class="pill {{ 'grey' if i.status in ['void','refunded'] else ('warn' if i.status == 'issued' else '') }}">{{ i.status }}</span></td>
+        <td class="tiny muted">{{ i.due_at|dt }}</td>
+        <td style="text-align:right">
+          <div class="row" style="justify-content:flex-end">
+            <a class="btn small" href="/company/invoices/{{ i.invoice_id }}/pdf">PDF</a>
+            {% if i.status == 'issued' %}
+              {% if i.hosted_url %}<a class="btn small primary" href="{{ i.hosted_url }}">Pay</a>
+              {% else %}
+              <form method="post" action="/company/invoices/{{ i.invoice_id }}/pay">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                <button class="btn small primary" type="submit">Pay</button>
+              </form>
+              {% endif %}
+            {% elif i.status == 'paid' %}
+            <form method="post" action="/company/invoices/{{ i.invoice_id }}/refund" onsubmit="return confirm('Refund this invoice under the 90-day guarantee?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf }}">
+              <button class="btn small danger" type="submit">Refund</button>
+            </form>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty">
+  <p><strong>No invoices yet.</strong></p>
+  <p class="small">An invoice is issued only after you report a hire from an introduction.</p>
+</div>
+{% endif %}
+{% endblock %}

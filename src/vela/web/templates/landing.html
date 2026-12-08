@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Vela — a short digest of roles that actually fit{% endblock %}
+{% block content %}
+<section class="hero">
+  <span class="pill">Consent-gated hiring</span>
+  <h1>One short digest of roles that actually fit.</h1>
+  <p>Vela reads your resume, asks what you want, and sends a handful of roles with quoted
+  reasons. No spam, no public profile, and no company sees your email until you accept an
+  introduction.</p>
+  <div class="actions">
+    <a class="btn primary" href="/login">Get matches</a>
+    <a class="btn" href="/login?audience=org">Hire with Vela</a>
+  </div>
+</section>
+
+<div class="steps">
+  <div class="step">
+    <h3>Tell us what you want</h3>
+    <p class="small muted">Upload a resume or type a short profile. Only preferences you confirm are used as hard filters.</p>
+  </div>
+  <div class="step">
+    <h3>Read a real reason</h3>
+    <p class="small muted">Every fit bullet quotes the posting or your own profile. If a quote cannot be verified, the role is not sent.</p>
+  </div>
+  <div class="step">
+    <h3>Approve the introduction</h3>
+    <p class="small muted">Companies request an introduction. Your contact details are released only when you accept.</p>
+  </div>
+</div>
+
+<div class="grid cols-2" style="margin-top:34px">
+  <div class="card">
+    <h2>For candidates</h2>
+    <p class="muted small">A daily digest, a resume tailor that cannot invent experience, and a plain list of every
+    application and introduction. Free, always.</p>
+    <ul class="small">
+      <li>Hard filters only from confirmed preferences</li>
+      <li>Every reason carries a verbatim citation</li>
+      <li>One-click export or deletion</li>
+      <li>Remote MCP access with scoped, revocable tokens</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>For companies</h2>
+    <p class="muted small">Shortlists with fit and gaps, not a keyword dump. You pay only when you hire:
+    10% of first-year base, or $3,300 flat for internships. Full refund for 90 days if the hire does not start.</p>
+    <ul class="small">
+      <li>Contact details only after the candidate accepts</li>
+      <li>Clarifying questions before a shortlist is generated</li>
+      <li>ATS write-back or signed webhook delivery</li>
+      <li>Invoices and refunds self-serve</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <h3>What Vela will not do</h3>
+  <p class="small muted" style="margin:0">No public-profile scraping. No owned comparison-site network. No campus mass mail.
+  No application or message sent on your behalf without an explicit click.</p>
+</div>
+{% endblock %}

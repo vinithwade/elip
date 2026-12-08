@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Jobs · Vela{% endblock %}
+{% block content %}
+<h1>Jobs</h1>
+<p class="lede">Moderation queue. Flagging a job removes it from matching immediately.</p>
+
+<div class="row" style="margin-bottom:14px">
+  {% for key, label in [('flagged','Flagged'), ('active','Active'), ('expired','Expired')] %}
+  <a class="btn small {{ 'primary' if status == key else '' }}" href="/admin/jobs?status={{ key }}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+<div class="card" style="padding:0">
+  <table>
+    <thead><tr><th>Role</th><th>Company</th><th>Status</th><th>Last seen</th><th></th></tr></thead>
+    <tbody>
+    {% for j in items %}
+      <tr>
+        <td><a href="/app/jobs/{{ j.id }}"><strong>{{ j.title }}</strong></a></td>
+        <td>{{ j.company }}</td>
+        <td><span class="pill {{ 'bad' if j.status == 'flagged' else 'grey' }}">{{ j.status }}</span></td>
+        <td class="tiny muted">{{ j.last_seen_at|dt('%d %b %H:%M') }}</td>
+        <td style="text-align:right">
+          {% if j.status == 'flagged' %}
+          <form method="post" action="/admin/jobs/{{ j.id }}/restore">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <button class="btn small" type="submit">Restore</button>
+          </form>
+          {% else %}
+          <form method="post" action="/admin/jobs/{{ j.id }}/flag">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <button class="btn small danger" type="submit">Flag</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if not items %}<div class="card empty">Nothing here.</div>{% endif %}
+{% endblock %}

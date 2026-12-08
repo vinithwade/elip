@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Preferences · Vela{% endblock %}
+{% block content %}
+<h1>Preferences</h1>
+<p class="lede">Only preferences you explicitly confirm can become hard filters. Inferred or unconfirmed preferences influence ranking but never exclude a role.</p>
+
+<div class="grid cols-2" style="align-items:start">
+  <div class="card">
+    <h2>Add a preference</h2>
+    <form method="post" action="/app/preferences">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <div class="field">
+        <label for="kind">Kind</label>
+        <select id="kind" name="kind" required>
+          <option value="location">Location</option>
+          <option value="remote">Remote / onsite</option>
+          <option value="comp_floor">Compensation floor</option>
+          <option value="seniority">Seniority</option>
+          <option value="industry_exclude">Industries to avoid</option>
+          <option value="work_auth">Work authorisation countries</option>
+          <option value="custom">Something else</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="value">Value (JSON)</label>
+        <textarea id="value" name="value" rows="4" required placeholder='{"city":"Pune","radius_km":40}'></textarea>
+        <p class="tiny muted" style="margin:5px 0 0">
+          Examples: <code>{"city":"Bengaluru","remote_ok":true}</code> ·
+          <code>{"mode":"remote"}</code> ·
+          <code>{"amount":180000,"currency":"USD"}</code> ·
+          <code>{"bands":["senior","staff"]}</code>
+        </p>
+      </div>
+      <label class="row" style="font-weight:500"><input type="checkbox" name="is_hard" value="1" style="width:auto"> Use as a hard filter</label>
+      <p class="tiny muted">Hard filters require confirmation. You will confirm after saving.</p>
+      <div class="actions"><button class="btn primary" type="submit">Save preference</button></div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Your preferences</h2>
+    {% if preferences %}
+    <div class="stack">
+      {% for pref in preferences %}
+      <div style="border:1px solid var(--line);border-radius:12px;padding:12px">
+        <div class="between">
+          <strong>{{ pref.kind.replace('_',' ') }}</strong>
+          <span class="pill {{ 'warn' if pref.is_hard and not pref.confirmed_at else ('grey' if not pref.is_hard else '') }}">
+            {{ 'hard filter' if pref.is_hard else 'ranking only' }}{% if pref.is_hard and not pref.confirmed_at %} · unconfirmed{% endif %}
+          </span>
+        </div>
+        <pre style="margin:8px 0">{{ pref.value|prettyjson }}</pre>
+        <div class="row">
+          {% if not pref.confirmed_at %}
+          <form method="post" action="/app/preferences/{{ pref.id }}/confirm" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <button class="btn small" type="submit">Confirm</button>
+          </form>
+          {% else %}<span class="tiny muted">Confirmed {{ pref.confirmed_at|dt }}</span>{% endif %}
+          <form method="post" action="/app/preferences/{{ pref.id }}/revoke" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <button class="btn small ghost danger" type="submit">Remove</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="small muted">No preferences yet. Ranking uses your resume only.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

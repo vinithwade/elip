@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ req.title }} · Vela{% endblock %}
+{% block content %}
+<p class="small"><a href="/company">← Requisitions</a></p>
+<div class="between">
+  <div>
+    <h1>{{ req.title }}</h1>
+    <p class="lede">{{ req.created_at|dt }}{% if req.location %} · {{ req.location }}{% endif %}</p>
+  </div>
+  <form method="post" action="/company/requisitions/{{ req.id }}/shortlist">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <button class="btn primary" type="submit" {{ 'disabled' if needs_clarification }}>Generate shortlist</button>
+  </form>
+</div>
+
+{% if needs_clarification %}
+<div class="card" style="margin-bottom:18px">
+  <h2>Before we shortlist</h2>
+  <p class="small muted">A shortlist is expensive and biased by vague criteria. Answer these first.</p>
+  <form method="post" action="/company/requisitions/{{ req.id }}/clarify">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    {% for q in needs_clarification %}
+    <div class="field"><label>{{ q }}</label><input name="answer_{{ loop.index0 }}" required></div>
+    {% endfor %}
+    <button class="btn" type="submit">Save answers</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="grid cols-2" style="align-items:start">
+  <div class="card">
+    <h2>Parsed spec</h2>
+    <pre>{{ req.spec|prettyjson }}</pre>
+  </div>
+  <div class="card">
+    <h2>Role text</h2>
+    <div class="small" style="white-space:pre-wrap;max-height:26rem;overflow:auto">{{ req.raw_text }}</div>
+  </div>
+</div>
+
+<h2 style="margin-top:28px">Shortlist</h2>
+{% if items %}
+<div class="stack">
+  {% for item in items %}
+  <div class="card">
+    <div class="between" style="align-items:flex-start">
+      <div>
+        <h3>{{ item.display_name }}{% if item.headline %} <span class="muted" style="font-weight:400">· {{ item.headline }}</span>{% endif %}</h3>
+        <p class="tiny muted" style="margin:0">{{ item.location or 'Location not stated' }}</p>
+      </div>
+      <div class="row">
+        <span class="pill {{ 'grey' if item.intro_state not in ['contact_released','hired'] else '' }}">{{ item.intro_state or 'not contacted' }}</span>
+        <span class="score">{{ '%.0f'|format(item.score * 100) if item.score else '' }}</span>
+      </div>
+    </div>
+    <ul class="reason">
+      {% for fit in item.fit %}<li><span class="tick">✓</span><span>{{ fit.text }}<br><span class="tiny muted">“{{ fit.evidence.quote }}”</span></span></li>{% endfor %}
+      {% for gap in item.gaps %}<li><span class="gap">!</span><span>{{ gap.text }}<br><span class="tiny muted">“{{ gap.evidence.quote }}”</span></span></li>{% endfor %}
+    </ul>
+    {% if item.verify %}<p class="tiny muted">Verify: {{ item.verify|join('; ') }}</p>{% endif %}
+    <div class="actions">
+      {% if item.contact %}
+        <span class="pill">contact released</span>
+        <a class="btn small" href="mailto:{{ item.contact }}">{{ item.contact }}</a>
+        {% if item.intro_state == 'contact_released' %}
+        <form method="post" action="/company/introductions/{{ item.introduction_id }}/hired">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <button class="btn small primary" type="submit">Mark hired</button>
+        </form>
+        {% endif %}
+      {% elif item.introduction_id %}
+        <span class="tiny muted">Introduction requested. Waiting for the candidate.</span>
+      {% else %}
+        <form method="post" action="/company/requisitions/{{ req.id }}/introductions">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <input type="hidden" name="candidate_id" value="{{ item.candidate_id }}">
+          <button class="btn small primary" type="submit">Request introduction</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty">
+  <p><strong>No shortlist yet.</strong></p>
+  <p class="small">Generate one when the role spec is clear. We only return people who are searching, and we never expose contact details without consent.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Authorise {{ client.client_name }} · Vela{% endblock %}
+{% block content %}
+<div style="max-width:560px;margin:20px auto 0">
+  <h1>Connect {{ client.client_name }}</h1>
+  <p class="lede">{{ client.client_name }} is asking to access your Vela profile through MCP. It will be able to:</p>
+  <div class="card">
+    <ul class="small">
+      {% for scope in scopes %}
+      <li>
+        {% if scope == 'jobs:read' %}Search and read live job postings
+        {% elif scope == 'profile:read' %}Read your profile, resume text and preferences
+        {% elif scope == 'prefs:write' %}Add preferences that you explicitly state
+        {% elif scope == 'resume:write' %}Preview resume edits and export approved versions
+        {% else %}{{ scope }}{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="small muted" style="margin-top:14px"><strong>It cannot</strong> apply to a job, contact a company, send email, or delete your profile.</p>
+    <p class="tiny muted">Signed in as a Vela candidate. Access tokens expire in {{ settings.oauth_access_ttl_minutes }} minutes and can be revoked in Settings → Connected apps.</p>
+    <form method="post" action="/oauth/authorize">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      {% for key, value in params.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+      <div class="actions">
+        <button class="btn primary" name="decision" value="allow" type="submit">Allow access</button>
+        <button class="btn ghost" name="decision" value="deny" type="submit">Deny</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

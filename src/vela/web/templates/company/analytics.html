@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Outcomes · Vela{% endblock %}
+{% block content %}
+<div class="between">
+  <div>
+    <h1>Hiring outcomes</h1>
+    <p class="lede">What happened after introductions, by role and by match score. This is how we learn whether the shortlist is actually useful.</p>
+  </div>
+  <a class="btn" href="/company/introductions">Record outcomes</a>
+</div>
+
+<div class="grid cols-3">
+  {% for label, value in [
+    ('Shortlisted', totals.shortlisted), ('Intros requested', totals.intros_requested),
+    ('Accepted', totals.accepted), ('Interviews', totals.interviews),
+    ('Hires', totals.hires), ('Declined', totals.declined)
+  ] %}
+  <div class="card tight">
+    <div class="tiny muted">{{ label }}</div>
+    <div style="font-size:26px;font-weight:700">{{ value }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="grid cols-2" style="margin-top:18px;align-items:start">
+  <div class="card">
+    <h2>Conversion</h2>
+    <dl class="kv">
+      <dt>Intro acceptance</dt><dd>{{ '%.0f%%'|format(totals.accept_rate * 100) if totals.accept_rate is not none else '—' }}</dd>
+      <dt>Accepted → interview</dt><dd>{{ '%.0f%%'|format(totals.interviews / totals.accepted * 100) if totals.accepted else '—' }}</dd>
+      <dt>Accepted → hire</dt><dd>{{ '%.0f%%'|format(totals.hire_rate * 100) if totals.hire_rate is not none else '—' }}</dd>
+    </dl>
+    <p class="tiny muted">Rates are descriptive, not guarantees. Small samples are noisy.</p>
+  </div>
+  <div class="card">
+    <h2>By match score</h2>
+    {% if score_bands %}
+    <table>
+      <thead><tr><th>Band</th><th>Shortlisted</th><th>Interviews</th><th>Hires</th></tr></thead>
+      <tbody>
+      {% for b in score_bands %}
+        <tr><td><span class="tag">{{ b.band }}</span></td><td>{{ b.shortlisted }}</td><td>{{ b.interviews }}</td><td>{{ b.hires }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="tiny muted">If high-score candidates do not convert better than low-score ones, the ranking is wrong — not the people.</p>
+    {% else %}<p class="small muted">No shortlisted candidates yet.</p>{% endif %}
+  </div>
+</div>
+
+<h2 style="margin-top:28px">By requisition</h2>
+<div class="card" style="padding:0">
+  <table>
+    <thead><tr><th>Role</th><th>Shortlisted</th><th>Requested</th><th>Accepted</th><th>Interviews</th><th>Hires</th><th>Avg score</th></tr></thead>
+    <tbody>
+    {% for r in requisitions %}
+      <tr>
+        <td><strong>{{ r.title }}</strong></td>
+        <td>{{ r.shortlisted }}</td>
+        <td>{{ r.intros_requested }}</td>
+        <td>{{ r.accepted }}</td>
+        <td>{{ r.interviews }}</td>
+        <td>{{ r.hires }}</td>
+        <td class="tiny muted">{{ '%.2f'|format(r.avg_score) if r.avg_score is not none else '—' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if not requisitions %}<div class="card empty">No requisitions yet.</div>{% endif %}
+{% endblock %}

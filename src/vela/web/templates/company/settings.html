@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Company settings · Vela{% endblock %}
+{% block content %}
+<h1>Company settings</h1>
+<p class="lede">ATS write-back and webhook delivery. Applications are stored first and delivered at least once, so an ATS outage never loses a candidate.</p>
+
+<div class="grid cols-2" style="align-items:start">
+  <div class="card">
+    <h2>Delivery</h2>
+    <form method="post" action="/company/settings">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <div class="field">
+        <label for="kind">Destination</label>
+        <select id="kind" name="kind">
+          <option value="none" {{ 'selected' if org.ats_kind == 'none' }}>None (Vela inbox only)</option>
+          <option value="webhook" {{ 'selected' if org.ats_kind == 'webhook' }}>Signed webhook</option>
+          <option value="greenhouse" {{ 'selected' if org.ats_kind == 'greenhouse' }}>Greenhouse Harvest</option>
+        </select>
+      </div>
+      <div class="field"><label for="webhook_url">Webhook URL</label><input id="webhook_url" name="webhook_url" type="url" placeholder="https://hooks.example.com/vela"></div>
+      <div class="field"><label for="webhook_secret">Webhook signing secret</label><input id="webhook_secret" name="webhook_secret" type="password" placeholder="leave blank to keep current"></div>
+      <div class="field"><label for="api_key">Greenhouse API key</label><input id="api_key" name="api_key" type="password" placeholder="leave blank to keep current"></div>
+      <div class="field"><label for="on_behalf_of">Greenhouse On-Behalf-Of user id</label><input id="on_behalf_of" name="on_behalf_of"></div>
+      <button class="btn primary" type="submit">Save delivery settings</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Current configuration</h2>
+    <dl class="kv">
+      <dt>Company</dt><dd>{{ org.name }}</dd>
+      <dt>Domain</dt><dd>{{ org.domain or '—' }}</dd>
+      <dt>ATS</dt><dd>{{ org.ats_kind }}</dd>
+      <dt>Webhook</dt><dd>{{ org.webhook_url or '—' }}</dd>
+    </dl>
+    <p class="tiny muted" style="margin-top:16px">Webhook deliveries carry an <code>x-vela-signature</code> HMAC-SHA256 of the raw body. Redirects are not followed and private IPs are rejected (SSRF protection).</p>
+  </div>
+</div>
+{% endblock %}

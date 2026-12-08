@@ -1,0 +1,51 @@
+[project]
+name = "vela"
+version = "0.2.0"
+description = "Explainable two-sided job matching: candidate digests with reasons, company shortlists with consent."
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "asyncpg>=0.29",
+  "pydantic>=2.8",
+  "pydantic-settings>=2.4",
+  "python-jose[cryptography]>=3.3",
+  "httpx>=0.27",
+  "python-multipart>=0.0.9",
+  "pypdf>=4.3",
+  "fpdf2>=2.7",
+  "structlog>=24.1",
+  "jinja2>=3.1",
+  "boto3>=1.34",
+  "prometheus-client>=0.20",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.2", "pytest-asyncio>=0.23", "ruff>=0.6", "mypy>=1.10"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vela"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "B008"]
+
+[tool.mypy]
+python_version = "3.11"
+packages = ["vela"]
+ignore_missing_imports = true

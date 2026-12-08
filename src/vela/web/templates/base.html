@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Vela{% endblock %}</title>
+  <style>
+    :root{
+      --ink:#17201b; --muted:#667069; --line:#e4e2d8; --bg:#fbfaf5; --panel:#ffffff;
+      --accent:#0f6b4f; --accent-2:#e7f3ec; --warn:#8a4b0f; --bad:#a33124;
+      --radius:14px; --shadow:0 1px 2px rgba(23,32,27,.06),0 8px 24px rgba(23,32,27,.05);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      color:var(--ink); background:var(--bg);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;line-height:1.55;font-size:15px}
+    a{color:var(--accent);text-decoration:none}
+    a:hover{text-decoration:underline}
+    code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+    pre{background:#f3f2ea;padding:12px;border-radius:10px;overflow:auto;max-height:22rem}
+    header.top{position:sticky;top:0;z-index:20;background:rgba(251,250,245,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+    .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+    .topbar{display:flex;align-items:center;gap:22px;height:62px}
+    .brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.02em;font-size:18px;color:var(--ink)}
+    .brand .dot{width:11px;height:11px;border-radius:50%;background:var(--accent);display:inline-block}
+    nav.main{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+    nav.main a{padding:7px 11px;border-radius:9px;color:var(--ink);font-size:14px}
+    nav.main a:hover{background:var(--accent-2);text-decoration:none}
+    nav.main a.active{background:var(--accent-2);color:var(--accent);font-weight:600}
+    .spacer{flex:1}
+    .who{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:10px}
+    .avatar{width:30px;height:30px;border-radius:50%;background:var(--accent-2);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+    main{padding:34px 0 60px}
+    h1{font-size:30px;line-height:1.15;letter-spacing:-.03em;margin:0 0 8px}
+    h2{font-size:20px;letter-spacing:-.02em;margin:0 0 10px}
+    h3{font-size:15px;margin:0 0 6px}
+    p.lede{color:var(--muted);font-size:16px;max-width:62ch;margin:0 0 24px}
+    .grid{display:grid;gap:18px}
+    .cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    @media(max-width:820px){.cols-2,.cols-3{grid-template-columns:1fr}}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+    .card.tight{padding:14px}
+    .row{display:flex;align-items:center;gap:10px}
+    .between{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .muted{color:var(--muted)}
+    .small{font-size:13px}
+    .tiny{font-size:12px}
+    .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:var(--accent-2);color:var(--accent);font-size:12px;font-weight:600}
+    .pill.warn{background:#fbf0df;color:var(--warn)}
+    .pill.bad{background:#fbe9e6;color:var(--bad)}
+    .pill.grey{background:#f0efe9;color:var(--muted)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+    .btn:hover{background:#f7f6f0;text-decoration:none}
+    .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+    .btn.primary:hover{background:#0b5a42}
+    .btn.ghost{background:transparent}
+    .btn.small{padding:6px 11px;font-size:13px}
+    .btn.danger{color:var(--bad);border-color:#efcfc9}
+    .btn[disabled]{opacity:.5;cursor:not-allowed}
+    input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:var(--ink)}
+    input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-2);border-color:var(--accent)}
+    label{display:block;font-size:13px;font-weight:600;margin:0 0 5px}
+    .field{margin-bottom:14px}
+    .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+    .flash{padding:11px 14px;border-radius:10px;margin-bottom:18px;font-size:14px;border:1px solid}
+    .flash.ok{background:var(--accent-2);border-color:#c8e2d4;color:#0b5a42}
+    .flash.error{background:#fbe9e6;border-color:#efcfc9;color:var(--bad)}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line)}
+    td{padding:11px 10px;border-bottom:1px solid #efeee6;vertical-align:top}
+    tr:last-child td{border-bottom:none}
+    .empty{padding:34px 20px;text-align:center;color:var(--muted)}
+    .quote{border-left:3px solid var(--accent);background:#f6faf7;padding:9px 12px;border-radius:0 8px 8px 0;margin:7px 0;font-size:13.5px}
+    .reason{list-style:none;margin:10px 0 0;padding:0}
+    .reason li{display:flex;gap:9px;margin:7px 0;font-size:14px}
+    .reason .tick{color:var(--accent);font-weight:700}
+    .reason .gap{color:var(--warn);font-weight:700}
+    .kv{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;font-size:14px}
+    .kv dt{color:var(--muted)}
+    .kv dd{margin:0}
+    .hero{padding:64px 0 40px;max-width:820px}
+    .hero h1{font-size:46px;letter-spacing:-.04em}
+    .hero p{font-size:18px;color:var(--muted);max-width:60ch}
+    .steps{counter-reset:s;display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:26px}
+    @media(max-width:820px){.steps{grid-template-columns:1fr}.hero h1{font-size:34px}}
+    .step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+    .step:before{counter-increment:s;content:counter(s);display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin-bottom:8px}
+    footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:12.5px}
+    .stack{display:grid;gap:12px}
+    .inline-form{display:inline}
+    .tag{font-size:12px;color:var(--muted);background:#f2f1ea;padding:2px 8px;border-radius:6px}
+    .score{font-variant-numeric:tabular-nums;font-weight:700}
+    details summary{cursor:pointer;font-weight:600;font-size:14px}
+  </style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap topbar">
+    <a class="brand" href="/"><span class="dot"></span>Vela</a>
+    {% if actor %}
+      {% if actor.typ == 'candidate' %}
+      <nav class="main">
+        <a href="/app" class="{{ 'active' if current_path == '/app' }}">Matches</a>
+        <a href="/app/profile" class="{{ 'active' if current_path.startswith('/app/profile') }}">Profile</a>
+        <a href="/app/preferences" class="{{ 'active' if current_path.startswith('/app/preferences') }}">Preferences</a>
+        <a href="/app/resume" class="{{ 'active' if current_path.startswith('/app/resume') }}">Resume</a>
+        <a href="/app/introductions" class="{{ 'active' if current_path.startswith('/app/intro') }}">Introductions</a>
+        <a href="/app/applications" class="{{ 'active' if current_path.startswith('/app/applications') }}">Applications</a>
+        <a href="/app/settings" class="{{ 'active' if current_path.startswith('/app/settings') }}">Settings</a>
+      </nav>
+      {% elif actor.typ == 'org_user' %}
+      <nav class="main">
+        <a href="/company" class="{{ 'active' if current_path == '/company' }}">Requisitions</a>
+        <a href="/company/introductions" class="{{ 'active' if current_path.startswith('/company/introductions') }}">Introductions</a>
+        <a href="/company/analytics" class="{{ 'active' if current_path.startswith('/company/analytics') }}">Outcomes</a>
+        <a href="/company/invoices" class="{{ 'active' if current_path.startswith('/company/invoices') }}">Invoices</a>
+        <a href="/company/settings" class="{{ 'active' if current_path.startswith('/company/settings') }}">Settings</a>
+      </nav>
+      {% elif actor.typ == 'admin' %}
+      <nav class="main">
+        <a href="/admin" class="{{ 'active' if current_path == '/admin' }}">Overview</a>
+        <a href="/admin/sources" class="{{ 'active' if current_path.startswith('/admin/sources') }}">Sources</a>
+        <a href="/admin/jobs" class="{{ 'active' if current_path.startswith('/admin/jobs') }}">Jobs</a>
+        <a href="/admin/companies" class="{{ 'active' if current_path.startswith('/admin/companies') }}">Companies</a>
+        <a href="/admin/queue" class="{{ 'active' if current_path.startswith('/admin/queue') }}">Queue</a>
+        <a href="/admin/audit" class="{{ 'active' if current_path.startswith('/admin/audit') }}">Audit</a>
+      </nav>
+      {% endif %}
+      <span class="spacer"></span>
+      <span class="who">
+        <span class="avatar">{{ (actor.sub|string)[:2]|upper }}</span>
+        <span class="muted">{{ actor.typ.replace('_',' ') }}</span>
+        <form method="post" action="/logout" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <button class="btn small ghost" type="submit">Sign out</button>
+        </form>
+      </span>
+    {% else %}
+      <span class="spacer"></span>
+      <nav class="main">
+        <a href="/docs">API</a>
+        <a href="/login">Sign in</a>
+        <a class="btn primary small" href="/login?audience=org">For companies</a>
+      </nav>
+    {% endif %}
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    {% if flash %}
+      <div class="flash {{ flash_kind }}">{{ flash }}</div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
+<footer>
+  <div class="wrap between">
+    <span>Vela · consent-gated hiring. Companies only see contact details after a candidate accepts.</span>
+    <span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/.well-known/oauth-authorization-server">OAuth</a></span>
+  </div>
+</footer>
+</body>
+</html>

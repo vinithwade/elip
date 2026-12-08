@@ -1,0 +1,55 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: vela
+      POSTGRES_PASSWORD: vela
+      POSTGRES_DB: vela
+    ports:
+      - "5433:5432"
+    volumes:
+      - vela-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vela"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://vela:vela@db:5432/vela
+      PUBLIC_BASE_URL: http://localhost:8000
+      APP_BASE_URL: http://localhost:8000
+      STORAGE_DIR: /app/.data/storage
+    ports:
+      - "8000:8000"
+    volumes:
+      - vela-storage:/app/.data/storage
+    depends_on:
+      db:
+        condition: service_healthy
+    # Apply migrations before serving. A single-replica deployment can do this at boot;
+    # a multi-replica production deploy runs `python -m vela.migrate` as a release step
+    # instead (see fly.toml).
+    command: sh -c "python -m vela.migrate && uvicorn vela.main:app --host 0.0.0.0 --port 8000"
+
+  worker:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://vela:vela@db:5432/vela
+      PUBLIC_BASE_URL: http://localhost:8000
+      APP_BASE_URL: http://localhost:8000
+      STORAGE_DIR: /app/.data/storage
+    volumes:
+      - vela-storage:/app/.data/storage
+    depends_on:
+      db:
+        condition: service_healthy
+    command: python -m vela.workers.runner
+
+volumes:
+  vela-db:
+  vela-storage:

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Enter your code · Vela{% endblock %}
+{% block content %}
+<div style="max-width:440px;margin:24px auto 0">
+  <h1>Check your email</h1>
+  <p class="lede">We sent a six-digit code to <strong>{{ email }}</strong>. It expires in {{ settings.otp_ttl_minutes }} minutes.</p>
+  <div class="card">
+    <form method="post" action="/login/verify">
+      <input type="hidden" name="csrf_token" value="{{ anon_csrf }}">
+      <input type="hidden" name="audience" value="{{ audience }}">
+      <input type="hidden" name="email" value="{{ email }}">
+      <input type="hidden" name="next" value="{{ next_url or '' }}">
+      <div class="field">
+        <label for="code">Six-digit code</label>
+        <input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus placeholder="000000" style="letter-spacing:.35em;font-size:22px;text-align:center">
+      </div>
+      <button class="btn primary" type="submit">Sign in</button>
+    </form>
+    <p class="tiny muted" style="margin:14px 0 0">Wrong address? <a href="/login?audience={{ audience }}">Start again</a>.</p>
+  </div>
+</div>
+{% endblock %}

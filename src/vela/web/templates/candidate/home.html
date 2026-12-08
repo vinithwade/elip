@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Your matches · Vela{% endblock %}
+{% block content %}
+<div class="between">
+  <div>
+    <h1>Your matches</h1>
+    <p class="lede">A short digest, with reasons quoted from the posting or your profile.</p>
+  </div>
+  <a class="btn" href="/app/preferences">Tune preferences</a>
+</div>
+
+{% if not candidate.profile_version %}
+<div class="card" style="margin-bottom:18px">
+  <div class="between">
+    <div>
+      <h2>Add a resume to start matching</h2>
+      <p class="small muted" style="margin:0">We extract titles, skills and a summary. Nothing is shared with companies.</p>
+    </div>
+    <a class="btn primary" href="/app/resume">Upload resume</a>
+  </div>
+</div>
+{% elif profile_status and not profile_status.confirmed %}
+<div class="card" style="margin-bottom:18px">
+  <div class="between">
+    <div>
+      <h2>Check what we heard</h2>
+      <p class="small muted" style="margin:0">Your resume is parsed but not confirmed. Review the facts before they influence matches or company shortlists.</p>
+    </div>
+    <a class="btn primary" href="/app/profile">Review profile</a>
+  </div>
+</div>
+{% endif %}
+
+{% if matches %}
+<div class="stack">
+  {% for item in matches %}
+  <article class="card">
+    <div class="between" style="align-items:flex-start">
+      <div>
+        <h2 style="margin-bottom:3px">{{ item.job.title }}</h2>
+        <div class="small muted">
+          {{ item.job.company.name or 'Company' }}
+          {% if item.job.location %} · {{ item.job.location }}{% endif %}
+          {% if item.job.remote and item.job.remote != 'unknown' %} · {{ item.job.remote }}{% endif %}
+          {% if item.job.employment_type %} · {{ item.job.employment_type }}{% endif %}
+        </div>
+      </div>
+      <div class="row">
+        <span class="score">{{ '%.0f'|format(item.score * 100) }}%</span>
+        <span class="tag">fit</span>
+      </div>
+    </div>
+
+    {% if item.job.comp.min or item.job.comp.max %}
+    <p class="small" style="margin:8px 0 0">
+      {% if item.job.comp.min and item.job.comp.max %}{{ item.job.comp.min|money(item.job.comp.currency) }} – {{ item.job.comp.max|money(item.job.comp.currency) }}
+      {% elif item.job.comp.max %}{{ item.job.comp.max|money(item.job.comp.currency) }}
+      {% else %}{{ item.job.comp.min|money(item.job.comp.currency) }}{% endif %}
+    </p>
+    {% endif %}
+
+    <ul class="reason">
+      {% for fit in item.reason.fit or [] %}
+      <li><span class="tick">✓</span><span>{{ fit.text }}<br><span class="tiny muted">“{{ fit.evidence.quote }}” — {{ fit.evidence.source }}</span></span></li>
+      {% endfor %}
+      {% for gap in item.reason.gaps or [] %}
+      <li><span class="gap">!</span><span>{{ gap.text }}<br><span class="tiny muted">“{{ gap.evidence.quote }}” — {{ gap.evidence.source }}</span></span></li>
+      {% endfor %}
+    </ul>
+
+    {% if item.reason.verify %}
+    <details style="margin-top:10px">
+      <summary>Worth verifying ({{ item.reason.verify|length }})</summary>
+      <ul class="small muted" style="margin:8px 0 0">
+        {% for v in item.reason.verify %}<li>{{ v }}</li>{% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+
+    <div class="actions">
+      <a class="btn primary small" href="/app/jobs/{{ item.job.id }}">View role</a>
+      <form method="post" action="/app/matches/{{ item.match_id }}/feedback" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="hidden" name="feedback" value="interesting">
+        <button class="btn small" type="submit">Interested</button>
+      </form>
+      <form method="post" action="/app/matches/{{ item.match_id }}/feedback" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="hidden" name="feedback" value="not_for_me">
+        <button class="btn small ghost" type="submit">Not for me</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% elif candidate.profile_version %}
+<div class="card empty">
+  <p><strong>No roles cleared the bar yet.</strong></p>
+  <p class="small">That is deliberate: we do not send a role without a verifiable reason. Add a preference or check back tomorrow.</p>
+  <a class="btn" href="/app/preferences">Add a preference</a>
+</div>
+{% endif %}
+
+<p class="tiny muted" style="margin-top:22px">Delivered matches are unique per role per day. We never send the same role twice in 14 days.</p>
+{% endblock %}

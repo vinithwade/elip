@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Audit · Vela{% endblock %}
+{% block content %}
+<div class="between">
+  <div>
+    <h1>Audit log</h1>
+    <p class="lede">Operator and system actions, newest first. Actor is the operator email for admin actions.</p>
+  </div>
+  <form method="get" action="/admin/audit" class="row">
+    <input name="action" value="{{ action }}" placeholder="Filter by action" style="width:200px">
+    <button class="btn small" type="submit">Filter</button>
+  </form>
+</div>
+
+<div class="card" style="padding:0">
+  <table>
+    <thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Object</th><th>Details</th></tr></thead>
+    <tbody>
+    {% for a in items %}
+      <tr>
+        <td class="tiny muted">{{ a.created_at|dt('%d %b %H:%M:%S') }}</td>
+        <td class="tiny">{{ a.actor_ref or a.actor_type }}</td>
+        <td><strong>{{ a.action }}</strong></td>
+        <td class="tiny">{{ a.object_type }}{% if a.object_id %}<br><span class="muted">{{ a.object_id }}</span>{% endif %}</td>
+        <td class="tiny"><pre style="max-width:38ch;margin:0">{{ a.after|prettyjson }}</pre></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if not items %}<div class="card empty">No audit entries yet.</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONPATH: src
+  ENV: test
+  JWT_SECRET: ci-secret-that-is-long-enough-for-tests
+  OTP_PEPPER: ci-pepper
+  PUBLIC_BASE_URL: http://127.0.0.1:8012
+  APP_BASE_URL: http://127.0.0.1:8012
+
+jobs:
+  unit:
+    name: lint, unit tests, eval gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: ruff check src tests scripts
+      - run: python -m pytest -q
+      - name: Eval gate (offline, no services)
+        run: python -m vela.evals --local --gate
+
+  integration:
+    name: migrations, API, worker, smoke
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: vela
+          POSTGRES_PASSWORD: vela
+          POSTGRES_DB: vela
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vela"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://vela:vela@localhost:5432/vela
+      STORAGE_DIR: .data/ci-storage
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - name: Apply migrations from an empty database
+        run: python -m vela.migrate && python -m vela.migrate status
+      - name: Seed demo data
+        run: python -m vela.demo
+      - name: Run eval suites with persistence
+        run: python -m vela.evals --gate
+      - name: Start API
+        run: |
+          uvicorn vela.main:app --host 127.0.0.1 --port 8012 &
+          for i in {1..40}; do
+            curl -fsS http://127.0.0.1:8012/health && break
+            sleep 1
+          done
+      - name: End-to-end API smoke
+        run: python scripts/smoke.py
+        env:
+          BASE_URL: http://127.0.0.1:8012
+      - name: Browser, OAuth and company billing smoke
+        run: python scripts/web_smoke.py
+        env:
+          BASE_URL: http://127.0.0.1:8012
+      - name: Drain the queue
+        run: python -m vela.workers.runner --once
+      - name: Check ops surfaces
+        run: |
+          curl -fsS http://127.0.0.1:8012/health | grep -q '"status":"ok"'
+          curl -fsS http://127.0.0.1:8012/metrics | grep -q vela_http_requests_total
+          curl -fsS http://127.0.0.1:8012/.well-known/oauth-protected-resource | grep -q '/mcp'

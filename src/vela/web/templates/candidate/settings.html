@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Settings · Vela{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<p class="lede">Your profile, your data. Export or delete it without emailing support.</p>
+
+<div class="grid cols-2" style="align-items:start">
+  <div class="stack">
+    <div class="card">
+      <h2>Profile</h2>
+      <form method="post" action="/app/settings">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <div class="field"><label for="name">Name</label><input id="name" name="name" value="{{ candidate.name or '' }}"></div>
+        <div class="field"><label for="headline">Headline</label><input id="headline" name="headline" value="{{ candidate.headline or '' }}"></div>
+        <div class="field"><label for="timezone">Timezone</label><input id="timezone" name="timezone" value="{{ candidate.timezone or 'Asia/Kolkata' }}"></div>
+        <div class="field"><label for="digest_hour">Digest hour (0–23)</label><input id="digest_hour" name="digest_hour" type="number" min="0" max="23" value="{{ candidate.digest_hour }}"></div>
+        <label class="row" style="font-weight:500"><input type="checkbox" name="searching" value="1" style="width:auto" {{ 'checked' if candidate.searching }}> I am actively looking</label>
+        <label class="row" style="font-weight:500;margin-top:6px"><input type="checkbox" name="digest_enabled" value="1" style="width:auto" {{ 'checked' if candidate.digest_enabled }}> Send the daily digest</label>
+        <div class="actions"><button class="btn primary" type="submit">Save</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Connected apps</h2>
+      <p class="small muted">Remote MCP clients you have authorised. Revoke access at any time.</p>
+      {% if grants %}
+      <div class="stack">
+        {% for g in grants %}
+        <div class="between" style="border:1px solid var(--line);border-radius:10px;padding:10px">
+          <div><strong>{{ g.client_name }}</strong><br><span class="tiny muted">{{ g.scopes|join(', ') }} · {{ g.granted_at|dt }}</span></div>
+          <form method="post" action="/app/settings/oauth/{{ g.client_id }}/revoke">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <button class="btn small danger" type="submit">Revoke</button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}<p class="small muted">No connected apps.</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <h2>Export</h2>
+      <p class="small muted">A JSON file with your profile, preferences, resumes, matches, introductions, applications and consent events.</p>
+      <a class="btn" href="/app/settings/export">Download export</a>
+    </div>
+
+    <div class="card">
+      <h2>Delete</h2>
+      {% if candidate.delete_after and not candidate.anonymized_at %}
+        <p class="small"><span class="pill warn">scheduled</span> Permanent deletion on {{ candidate.delete_after|dt }}.</p>
+        <p class="tiny muted">Your profile is already hidden from matching.</p>
+        <form method="post" action="/app/settings/delete/cancel">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <button class="btn" type="submit">Cancel deletion</button>
+        </form>
+      {% else %}
+        <p class="small muted">We hide your profile immediately and anonymise it after {{ settings.deletion_grace_days }} days.
+        Invoice records are retained without your identity for tax and fraud requirements.</p>
+        <form method="post" action="/app/settings/delete" onsubmit="return confirm('Schedule permanent deletion of your profile?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <button class="btn danger" type="submit">Delete my profile</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2>Sign out everywhere</h2>
+      <p class="small muted">Revokes all connected-app tokens. Your browser session ends when you sign out.</p>
+      <form method="post" action="/logout">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <button class="btn" type="submit">Sign out</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

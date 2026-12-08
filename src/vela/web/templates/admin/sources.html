@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Sources · Vela{% endblock %}
+{% block content %}
+<h1>Sources</h1>
+<p class="lede">Ingestion is explicit and rate-limited. Every run records what changed and what failed. A positive interval schedules the source automatically.</p>
+
+<div class="grid cols-2" style="align-items:start">
+  <div class="card">
+    <h2>Add a source</h2>
+    <form method="post" action="/admin/sources">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <div class="field"><label for="name">Name</label><input id="name" name="name" required placeholder="Acme careers"></div>
+      <div class="field">
+        <label for="kind">Kind</label>
+        <select id="kind" name="kind">
+          <option value="ats">ATS</option>
+          <option value="board">Board</option>
+          <option value="company_site">Company site</option>
+          <option value="partner">Partner</option>
+          <option value="manual">Manual</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="config">Config (JSON)</label>
+        <textarea id="config" name="config" rows="5">{"board": "greenhouse", "token": "acme"}</textarea>
+        <p class="tiny muted" style="margin:5px 0 0">Greenhouse: <code>{"board":"greenhouse","token":"..."}</code>. Lever: <code>{"board":"lever","site":"..."}</code>.</p>
+      </div>
+      <div class="row">
+        <div class="field" style="flex:1"><label for="ttl_hours">TTL hours</label><input id="ttl_hours" name="ttl_hours" type="number" min="1" max="720" value="72"></div>
+        <div class="field" style="flex:1"><label for="interval_hours">Auto-run every (hours)</label><input id="interval_hours" name="interval_hours" type="number" min="0" max="720" value="0"></div>
+      </div>
+      <label class="row" style="font-weight:500"><input type="checkbox" name="active" value="1" checked style="width:auto"> Active</label>
+      <div class="actions"><button class="btn primary" type="submit">Create source</button></div>
+    </form>
+  </div>
+
+  <div class="card" style="padding:0">
+    <table>
+      <thead><tr><th>Source</th><th>Jobs</th><th>Schedule</th><th></th></tr></thead>
+      <tbody>
+      {% for s in items %}
+        <tr>
+          <td>
+            <strong>{{ s.name }}</strong><br>
+            <span class="tiny muted"><span class="tag">{{ s.kind }}</span> {{ 'active' if s.active else 'paused' }} · TTL {{ s.ttl_hours }}h</span>
+            {% if s.last_errors %}<br><span class="tiny" style="color:var(--bad)">{{ s.last_errors|length }} errors on last run</span>{% endif %}
+          </td>
+          <td>{{ s.active_jobs }}</td>
+          <td class="tiny muted">
+            {{ ('every ' ~ s.interval_hours ~ 'h') if s.interval_hours else 'manual' }}<br>
+            last {{ s.last_run|dt('%d %b %H:%M') }}
+          </td>
+          <td style="text-align:right">
+            <div class="row" style="justify-content:flex-end">
+              <form method="post" action="/admin/sources/{{ s.id }}/run">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                <button class="btn small primary" type="submit">Run</button>
+              </form>
+              <form method="post" action="/admin/sources/{{ s.id }}/{{ 'pause' if s.active else 'resume' }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                <button class="btn small ghost" type="submit">{{ 'Pause' if s.active else 'Resume' }}</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% if not items %}<div class="card empty" style="margin-top:18px">No sources configured.</div>{% endif %}
+{% endblock %}

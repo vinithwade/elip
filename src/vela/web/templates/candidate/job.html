@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} · Vela{% endblock %}
+{% block content %}
+<p class="small"><a href="/app">← Matches</a></p>
+<div class="grid cols-2" style="align-items:start">
+  <article class="card">
+    <h1 style="font-size:26px">{{ job.title }}</h1>
+    <p class="muted small">
+      {{ job.company_name or 'Company' }}
+      {% if job.location_text %} · {{ job.location_text }}{% endif %}
+      {% if job.remote and job.remote != 'unknown' %} · {{ job.remote }}{% endif %}
+      {% if job.seniority %} · {{ job.seniority }}{% endif %}
+    </p>
+    {% if job.comp_min or job.comp_max %}
+    <p class="small">
+      {% if job.comp_min and job.comp_max %}{{ job.comp_min|money(job.currency) }} – {{ job.comp_max|money(job.currency) }}
+      {% else %}{{ (job.comp_min or job.comp_max)|money(job.currency) }}{% endif %}
+    </p>
+    {% endif %}
+    {% if job.canonical_url %}
+    <p class="small"><a href="{{ job.canonical_url }}" rel="noopener noreferrer" target="_blank">Original posting ↗</a></p>
+    {% endif %}
+    <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+    <div class="small" style="white-space:pre-wrap;max-height:34rem;overflow:auto">{{ job.description }}</div>
+  </article>
+
+  <aside class="stack">
+    {% if match %}
+    <div class="card">
+      <h3>Why this was sent</h3>
+      <ul class="reason">
+        {% for fit in match.reason.fit or [] %}
+        <li><span class="tick">✓</span><span>{{ fit.text }}<br><span class="tiny muted">“{{ fit.evidence.quote }}”</span></span></li>
+        {% endfor %}
+        {% for gap in match.reason.gaps or [] %}
+        <li><span class="gap">!</span><span>{{ gap.text }}<br><span class="tiny muted">“{{ gap.evidence.quote }}”</span></span></li>
+        {% endfor %}
+      </ul>
+      {% if match.reason.verify %}
+      <p class="tiny muted" style="margin-top:10px">Verify: {{ match.reason.verify|join('; ') }}</p>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <h3>Tailor your resume</h3>
+      {% if tailored %}
+        <p class="small muted">A tailored version is ready. Nothing is sent until you approve it.</p>
+        <a class="btn small" href="/app/resume">Review edits</a>
+      {% else %}
+        <p class="small muted">We only rewrite what you already wrote. New employers, titles, dates or tools are rejected.</p>
+        <form method="post" action="/app/jobs/{{ job.id }}/tailor">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <button class="btn small" type="submit">Propose edits</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3>Apply</h3>
+      {% if application %}
+        <p class="small"><span class="pill">{{ application.state }}</span></p>
+        <p class="tiny muted">Submitted {{ application.created_at|dt }}.</p>
+      {% elif job.managed %}
+        <p class="small muted">Vela sends this application to the company after you approve a resume version.</p>
+        <form method="post" action="/app/jobs/{{ job.id }}/apply">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <button class="btn primary small" type="submit" {{ 'disabled' if not has_approved }}>Send application</button>
+        </form>
+        {% if not has_approved %}
+        <p class="tiny muted" style="margin-top:8px">Approve a tailored resume first.</p>
+        {% endif %}
+      {% else %}
+        <p class="small muted">This role is on the company's own site. Vela tracks it but does not submit it for you.</p>
+        <form method="post" action="/app/jobs/{{ job.id }}/apply">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <button class="btn small" type="submit">Mark as applied</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3>Not interested?</h3>
+      <form method="post" action="/app/jobs/{{ job.id }}/hide" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <button class="btn small ghost" type="submit">Hide this company</button>
+      </form>
+    </div>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}What we heard · Vela{% endblock %}
+{% block content %}
+<div class="between">
+  <div>
+    <h1>What we heard</h1>
+    <p class="lede">These are the facts we extracted from your resume. Correct anything that is wrong. Company shortlists only use a profile you have confirmed.</p>
+  </div>
+  <span class="pill {{ '' if confirmed else 'warn' }}">{{ 'confirmed' if confirmed else 'needs review' }}</span>
+</div>
+
+{% if not profile %}
+<div class="card">
+  <h2>No profile yet</h2>
+  <p class="small muted">Upload a resume and we will show you what we extracted before it is used for matching.</p>
+  <a class="btn primary" href="/app/resume">Upload resume</a>
+</div>
+{% else %}
+<div class="grid cols-2" style="align-items:start">
+  <div class="card">
+    <h2>Confirm and correct</h2>
+    <form method="post" action="/app/profile/confirm">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <div class="field"><label for="name">Name</label><input id="name" name="name" value="{{ candidate.name or '' }}"></div>
+      <div class="field"><label for="headline">Headline</label><input id="headline" name="headline" value="{{ candidate.headline or '' }}"></div>
+      <div class="field"><label for="location_text">Location</label><input id="location_text" name="location_text" value="{{ candidate.location_text or '' }}" placeholder="Pune, IN"></div>
+      <div class="field">
+        <label for="titles">Titles (one per line)</label>
+        <textarea id="titles" name="titles" rows="3">{% for t in profile.facts.titles or [] %}{{ t }}
+{% endfor %}</textarea>
+      </div>
+      <div class="field">
+        <label for="skills">Skills (one per line)</label>
+        <textarea id="skills" name="skills" rows="6">{% for s in profile.facts.skills or [] %}{{ s }}
+{% endfor %}</textarea>
+      </div>
+      <div class="field">
+        <label for="summary">Summary</label>
+        <textarea id="summary" name="summary" rows="5">{{ profile.summary or '' }}</textarea>
+        <p class="tiny muted" style="margin:5px 0 0">Keep this factual. It is used to explain matches, never sent to a company without you.</p>
+      </div>
+      <button class="btn primary" type="submit">{{ 'Save corrections and re-confirm' if confirmed else 'Confirm these facts' }}</button>
+    </form>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <h2>Snapshot</h2>
+      <dl class="kv">
+        <dt>Version</dt><dd>{{ profile.version }}</dd>
+        <dt>Source</dt><dd>{{ profile.source }}</dd>
+        <dt>Extracted</dt><dd>{{ profile.created_at|dt }}</dd>
+        <dt>Confirmed</dt><dd>{{ profile.confirmed_at|dt('%d %b %Y %H:%M') }}</dd>
+        <dt>Unconfirmed preferences</dt><dd>{{ unconfirmed_preferences }}</dd>
+      </dl>
+      {% if unconfirmed_preferences %}
+      <p class="small muted" style="margin-top:10px">Unconfirmed preferences only nudge ranking. They never hide a role.</p>
+      <a class="btn small" href="/app/preferences">Review preferences</a>
+      {% endif %}
+    </div>
+    <div class="card">
+      <h2>Source text we read</h2>
+      <div class="small" style="white-space:pre-wrap;max-height:26rem;overflow:auto">{{ profile.facts.excerpt or 'No excerpt stored.' }}</div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

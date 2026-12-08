@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Applications · Vela{% endblock %}
+{% block content %}
+<h1>Applications</h1>
+<p class="lede">Every application is logged here. “Sent” means Vela delivered it to the company; “self” means you applied on their site.</p>
+
+{% if items %}
+<div class="card" style="padding:0">
+  <table>
+    <thead><tr><th>Role</th><th>Company</th><th>Mode</th><th>State</th><th>Sent</th><th></th></tr></thead>
+    <tbody>
+    {% for a in items %}
+      <tr>
+        <td><strong>{{ a.title }}</strong></td>
+        <td>{{ a.company }}</td>
+        <td><span class="tag">{{ a.mode }}</span></td>
+        <td><span class="pill {{ 'grey' if a.state in ['closed','rejected'] else '' }}">{{ a.state }}</span></td>
+        <td class="tiny muted">{{ (a.delivered_at or a.sent_at or a.created_at)|dt }}</td>
+        <td style="text-align:right">
+          {% if a.url %}<a class="btn small" href="{{ a.url }}" target="_blank" rel="noopener noreferrer">Posting ↗</a>{% endif %}
+        </td>
+      </tr>
+      {% if a.delivery_error %}
+      <tr><td colspan="6" class="tiny" style="color:var(--bad)">Delivery retrying: {{ a.delivery_error }}</td></tr>
+      {% endif %}
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty">
+  <p><strong>No applications yet.</strong></p>
+  <p class="small">Open a matched role to tailor your resume and apply. Nothing is sent automatically.</p>
+  <a class="btn" href="/app">See matches</a>
+</div>
+{% endif %}
+{% endblock %}

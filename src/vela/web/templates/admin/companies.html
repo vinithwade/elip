@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Companies · Vela{% endblock %}
+{% block content %}
+<h1>Companies</h1>
+<p class="lede">Company accounts are invite-only. Create the organisation, then invite its first owner. Sign-in proves control of the invited inbox.</p>
+
+<div class="grid cols-2" style="align-items:start">
+  <div class="card">
+    <h2>Create a company</h2>
+    <form method="post" action="/admin/companies">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <div class="field"><label for="name">Name</label><input id="name" name="name" required placeholder="Acme"></div>
+      <div class="field"><label for="domain">Domain (optional)</label><input id="domain" name="domain" placeholder="acme.com"></div>
+      <button class="btn primary" type="submit">Create company</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Organisations</h2>
+    {% if orgs %}
+    <div class="stack">
+      {% for o in orgs %}
+      <div style="border:1px solid var(--line);border-radius:12px;padding:12px">
+        <div class="between">
+          <div><strong>{{ o.name }}</strong><br><span class="tiny muted">{{ o.domain or 'no domain' }} · {{ o.users }} users · {{ o.requisitions }} roles</span></div>
+          <span class="pill {{ 'warn' if o.pending_invites else 'grey' }}">{{ o.pending_invites }} pending</span>
+        </div>
+        <form method="post" action="/admin/companies/{{ o.id }}/invites" style="margin-top:10px">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <div class="row">
+            <input name="email" type="email" placeholder="owner@example.com" required style="flex:1">
+            <select name="role" style="width:auto"><option value="owner">owner</option><option value="member">member</option></select>
+            <button class="btn small primary" type="submit">Invite</button>
+          </div>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}<p class="small muted">No companies yet.</p>{% endif %}
+  </div>
+</div>
+
+<h2 style="margin-top:28px">Recent invites</h2>
+<div class="card" style="padding:0">
+  <table>
+    <thead><tr><th>Email</th><th>Company</th><th>Role</th><th>Expires</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for i in invites %}
+      <tr>
+        <td>{{ i.email }}</td>
+        <td>{{ i.org_name }}</td>
+        <td><span class="tag">{{ i.role }}</span></td>
+        <td class="tiny muted">{{ i.expires_at|dt }}</td>
+        <td class="tiny">{{ 'accepted' if i.accepted_at else 'pending' }}</td>
+        <td style="text-align:right">
+          {% if not i.accepted_at %}
+          <form method="post" action="/admin/invites/{{ i.id }}/revoke">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <button class="btn small ghost danger" type="submit">Revoke</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if not invites %}<div class="card empty">No invites yet.</div>{% endif %}
+{% endblock %}

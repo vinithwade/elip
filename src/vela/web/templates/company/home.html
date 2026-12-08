@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Requisitions · Vela{% endblock %}
+{% block content %}
+<div class="between">
+  <div>
+    <h1>{{ org.name }}</h1>
+    <p class="lede">Post a role once. Vela asks clarifying questions, then returns a shortlist with fit and gaps — not a keyword dump.</p>
+  </div>
+  <span class="pill">{{ actor.role or 'member' }}</span>
+</div>
+
+<div class="grid cols-2" style="align-items:start">
+  <div class="card">
+    <h2>New requisition</h2>
+    <form method="post" action="/company/requisitions">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <div class="field"><label for="title">Title</label><input id="title" name="title" required placeholder="Senior Backend Engineer"></div>
+      <div class="field"><label for="location">Location (optional)</label><input id="location" name="location" placeholder="Bengaluru or Remote"></div>
+      <div class="field"><label for="raw_text">Role description</label><textarea id="raw_text" name="raw_text" rows="10" required placeholder="Paste the role. Include must-haves, compensation if known, and how the team works."></textarea></div>
+      <button class="btn primary" type="submit">Parse role</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Your requisitions</h2>
+    {% if requisitions %}
+    <table>
+      <tbody>
+      {% for r in requisitions %}
+        <tr>
+          <td>
+            <a href="/company/requisitions/{{ r.id }}"><strong>{{ r.title }}</strong></a><br>
+            <span class="tiny muted">{{ r.created_at|dt }}
+              {% if r.needs_clarification %} · needs clarification{% endif %}
+            </span>
+          </td>
+          <td style="text-align:right">{{ r.shortlisted }} on shortlist</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="small muted">No requisitions yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

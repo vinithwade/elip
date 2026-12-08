@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Vela{% endblock %}
+{% block content %}
+<div style="max-width:440px;margin:24px auto 0">
+  <h1>Sign in</h1>
+  <p class="lede">No passwords. We email a one-time code.</p>
+  <div class="card">
+    <div class="row" style="margin-bottom:18px;gap:6px">
+      <a class="btn small {{ 'primary' if audience != 'org' else '' }}" href="/login?audience=candidate">I am looking</a>
+      <a class="btn small {{ 'primary' if audience == 'org' else '' }}" href="/login?audience=org">I am hiring</a>
+      <a class="btn small {{ 'primary' if audience == 'admin' else '' }}" href="/login?audience=admin">Operator</a>
+    </div>
+    <form method="post" action="/login">
+      <input type="hidden" name="csrf_token" value="{{ anon_csrf }}">
+      <input type="hidden" name="audience" value="{{ audience }}">
+      <input type="hidden" name="next" value="{{ next_url or '' }}">
+      <div class="field">
+        <label for="email">Work or personal email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+      </div>
+      <button class="btn primary" type="submit">Email me a code</button>
+    </form>
+    {% if audience == 'org' %}
+    <p class="tiny muted" style="margin:14px 0 0">Company accounts are invite-only. Ask your Vela contact if your address is not recognised.</p>
+    {% endif %}
+    {% if settings.is_dev and settings.email_backend == 'log' %}
+    <p class="tiny muted" style="margin:14px 0 0">Development mode: the code is printed in the server log. <code>DEV_OTP_CODE={{ settings.dev_otp_code }}</code> also works.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
